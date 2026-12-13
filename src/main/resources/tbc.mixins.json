@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "com.blom2333.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  },
+  "client": [
+    "client.MixinKeyboard"
+  ]
+}

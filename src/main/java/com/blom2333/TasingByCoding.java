@@ -1,0 +1,15 @@
+package com.blom2333;
+
+import net.fabricmc.api.ModInitializer;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class TasingByCoding implements ModInitializer {
+	public static final Logger LOGGER = LogManager.getLogger("TasingByCoding");
+
+	@Override
+	public void onInitialize() {
+		LOGGER.info("TasingByCoding has successfully loaded.");
+	}
+}
