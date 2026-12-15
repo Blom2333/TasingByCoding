@@ -1,0 +1,8 @@
+{
+  "tbc.browser.title": "TAS 文件浏览器",
+  "tbc.browser.hide": "隐藏文件列表",
+  "tbc.browser.show": "显示文件列表",
+  "tbc.browser.empty": "空文件夹",
+  "tbc.browser.refresh": "单击鼠标左键刷新文件夹",
+  "tbc.browser.retry": "重试"
+}

@@ -1,0 +1,8 @@
+{
+  "tbc.browser.title": "TAS File Browser",
+  "tbc.browser.hide": "Hide file list",
+  "tbc.browser.show": "Show file list",
+  "tbc.browser.empty": "Empty",
+  "tbc.browser.refresh": "Left-click to refresh the folder",
+  "tbc.browser.retry": "Retry"
+}
