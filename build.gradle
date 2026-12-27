@@ -29,7 +29,36 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 8
+	it.options.encoding = 'UTF-8'
 }
+
+sourceSets {
+	determinismTest {
+		compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+	}
+}
+
+// Static RNGs live for the lifetime of the game. Compare two fresh Knot launches.
+['determinismReference', 'determinismTest'].each { taskName ->
+	tasks.register(taskName, JavaExec) {
+		dependsOn determinismTestClasses
+		if (taskName == 'determinismTest') dependsOn 'determinismReference'
+		classpath = sourceSets.determinismTest.output + sourceSets.determinismTest.compileClasspath
+		mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
+		workingDir = layout.buildDirectory.dir('determinism-test').get().asFile
+		doFirst { workingDir.mkdirs() }
+		maxHeapSize = '3G'
+		systemProperty 'fabric.development', 'true'
+		systemProperty 'fabric.classPathGroups', [sourceSets.main.output, sourceSets.determinismTest.output].collect {
+			it.asPath
+		}.join(File.pathSeparator * 2)
+		systemProperty 'tbc.reference', taskName == 'determinismReference'
+		systemProperty 'tbc.terrain', System.getProperty('tbc.terrain', 'false')
+		if (project.hasProperty('testJava')) executable = project.property('testJava')
+	}
+}
+
+check.dependsOn 'determinismTest'
 
 java {
 	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task

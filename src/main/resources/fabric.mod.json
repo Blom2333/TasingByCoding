@@ -20,7 +20,8 @@
 		]
 	},
 	"mixins": [
-		"tbc.mixins.json"
+		"tbc.mixins.json",
+		"tbc.determinism.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.15.0",

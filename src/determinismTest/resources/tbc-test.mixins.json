@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.blom2333.test.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": ["ChunkTrace"],
+  "injectors": { "defaultRequire": 1 }
+}

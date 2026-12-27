@@ -1,6 +1,6 @@
 package com.blom2333.mixin.client;
 
-import com.blom2333.client.ui.TasBrowserScreen;
+import com.blom2333.gui.TasEditorScreen;
 import net.minecraft.client.Keyboard;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
@@ -15,7 +15,7 @@ public class MixinKeyboard {
     @Inject(method = "onKey", at = @At("HEAD"), cancellable = true)
     private void openTasBrowser(long window, int key, int scancode, int action, int modifiers, CallbackInfo ci) {
         if (key == GLFW.GLFW_KEY_T && action == GLFW.GLFW_PRESS && Screen.hasControlDown() && Screen.hasShiftDown()) {
-            TasBrowserScreen.open(MinecraftClient.getInstance());
+            TasEditorScreen.open(MinecraftClient.getInstance());
             ci.cancel();
         }
     }

@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "package": "com.blom2333.mixin.determinism",
+  "plugin": "com.blom2333.determinism.InputPlugin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "InputTargets",
+    "MixinClientWorld",
+    "MixinEntity",
+    "MixinChunkStorage",
+    "MixinTickets",
+    "MixinServer",
+    "MixinIntegratedServer",
+    "ConnectionAccess",
+    "MixinConnection",
+    "MixinLogin",
+    "MixinNetworkThread",
+    "MixinTerrainPackets",
+    "MixinTerrainBuilder",
+    "MixinMouse",
+    "MixinClientClock"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
