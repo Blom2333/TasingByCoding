@@ -1,6 +1,7 @@
 package com.blom2333.gui;
 
 import com.blom2333.TasingByCoding;
+import com.blom2333.dsl.TasScript;
 import com.blom2333.gui.browser.TasBrowserPanel;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
@@ -8,8 +9,13 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.StringRenderable;
 import net.minecraft.text.TranslatableText;
 import org.lwjgl.opengl.GL11;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
 
 public final class TasEditorScreen extends Screen {
     private static final int BUTTON_HEIGHT = 16;
@@ -18,6 +24,9 @@ public final class TasEditorScreen extends Screen {
     private final Screen previous;
     private TasBrowserPanel browserPanel;
     private boolean hidden;
+    private String report;
+    private List<StringRenderable> reportLines;
+    private boolean passed;
 
     private TasEditorScreen(Screen previous) {
         super(new TranslatableText("tbc.gui.title"));
@@ -65,10 +74,43 @@ public final class TasEditorScreen extends Screen {
             previous.resize(client, width, height);
         }
         if (browserPanel == null) {
-            browserPanel = new TasBrowserPanel(client.runDirectory.toPath(), textRenderer,
-                    path -> TasingByCoding.LOGGER.info("TAS open test: {}", path));
+            browserPanel = new TasBrowserPanel(client.runDirectory.toPath(), textRenderer, this::runScript);
         }
         browserPanel.resize(width, height);
+        wrapReport();
+    }
+
+    private void runScript(Path path) {
+        passed = false;
+        try {
+            TasScript.Result result = TasScript.load(path).run();
+            report = I18n.translate("tbc.gui.passed", path.getFileName(), result.assertions, result.steps);
+            passed = true;
+            TasingByCoding.LOGGER.info("TAS {}", report);
+        } catch (TasScript.Error error) {
+            report = error.getMessage();
+            TasingByCoding.LOGGER.warn("TAS {}: {}", path, report);
+        } catch (IOException | SecurityException error) {
+            report = I18n.translate("tbc.gui.read_error", path.getFileName());
+            TasingByCoding.LOGGER.warn("Cannot read TAS script: " + path, error);
+        }
+        wrapReport();
+    }
+
+    private void wrapReport() {
+        if (report != null) {
+            reportLines = textRenderer.wrapLines(new LiteralText(report), width - browserPanel.right() - 24);
+        }
+    }
+
+    private void renderReport(MatrixStack matrices) {
+        if (reportLines == null) return;
+        int x = browserPanel.right() + 6;
+        int rows = Math.min(reportLines.size(), (height - 40) / 12);
+        fill(matrices, x, 22, width - 8, 32 + rows * 12, 0xDD101820);
+        for (int i = 0; i < rows; i++) {
+            textRenderer.draw(matrices, reportLines.get(i), x + 5, 27 + i * 12, passed ? 0x99FFBB : 0xFF9999);
+        }
     }
 
     private int centerX() {
@@ -138,6 +180,7 @@ public final class TasEditorScreen extends Screen {
             drawCenteredString(matrices, textRenderer, buttonLabel(), centerX(), 4, 0xFFFFFF);
         }
         if (!hidden) {
+            renderReport(matrices);
             String tooltip = browserPanel.render(matrices, mouseX, mouseY, delta);
             if (tooltip != null) {
                 renderTooltip(matrices, textRenderer.wrapLines(new LiteralText(tooltip), width / 2), mouseX, mouseY);

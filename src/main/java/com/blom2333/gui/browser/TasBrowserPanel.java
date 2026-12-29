@@ -90,6 +90,10 @@ public final class TasBrowserPanel extends DrawableHelper {
         return Math.max(0, entries.size() - rows);
     }
 
+    public int right() {
+        return right;
+    }
+
     private boolean inPanel(double x, double y) {
         return x >= LEFT && x < right && y >= TOP && y < TOP + (rows + 1) * ROW;
     }
@@ -106,7 +110,7 @@ public final class TasBrowserPanel extends DrawableHelper {
     private void showMenu(int x, int y) {
         dismissMenu();
         if (selected != null) {
-            menu.add("open");
+            menu.add(Files.isDirectory(selected) ? "open" : "run");
         }
         menu.add("new_file");
         menu.add("new_folder");
@@ -145,6 +149,7 @@ public final class TasBrowserPanel extends DrawableHelper {
             dismissMenu();
             if (button == 0 && action != null) {
                 switch (action) {
+                    case "run":
                     case "open":
                         navigate(selected);
                         break;

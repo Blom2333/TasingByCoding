@@ -33,6 +33,9 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 sourceSets {
+	dslTest {
+		compileClasspath += sourceSets.main.output
+	}
 	determinismTest {
 		compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
 	}
@@ -58,7 +61,15 @@ sourceSets {
 	}
 }
 
-check.dependsOn 'determinismTest'
+tasks.register('dslTest', JavaExec) {
+	dependsOn dslTestClasses
+	classpath = sourceSets.dslTest.output + sourceSets.main.output
+	mainClass = 'com.blom2333.dsl.ScriptChecks'
+	maxHeapSize = '64m'
+	if (project.hasProperty('testJava')) executable = project.property('testJava')
+}
+
+check.dependsOn 'determinismTest', 'dslTest'
 
 java {
 	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task

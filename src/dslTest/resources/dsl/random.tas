@@ -1,0 +1,49 @@
+let mul = 0x5DEECE66D
+let mask = (1 << 48) - 1
+
+fn step(s) {
+    return (s * mul + 11) & mask
+}
+
+fn previous(s) {
+    // mul 在模 2^48 下的乘法逆元
+    return ((s - 11) * 0xDFE05BCB1365) & mask
+}
+
+class Random {
+    var state = 0
+    fn init(seed) {
+        self.state = (seed ^ mul) & mask
+    }
+    fn next(bits) {
+        assert(bits >= 1 && bits <= 32)
+        self.state = step(self.state)
+        return self.state >>> (48 - bits)
+    }
+    fn nextInt() {
+        return (self.next(32) << 32) >> 32
+    }
+}
+
+fn recover(first, second) {
+    let high = (first & 0xFFFFFFFF) << 16
+    let candidates = []
+    for low in 0..<65536 {
+        let s1 = high | low
+        if (step(s1) >>> 16) == (second & 0xFFFFFFFF) {
+            push(candidates, previous(s1) ^ mul)
+        }
+    }
+    return candidates
+}
+
+let r = Random(0)
+let a = r.nextInt()
+let b = r.nextInt()
+assert(a == -1155484576 && b == -723955400)
+let seeds = recover(a, b)
+assert(len(seeds) == 1 && seeds[0] == 0)
+let replay = Random(seeds[0])
+assert(replay.nextInt() == a)
+assert(replay.nextInt() == b)
+assert(replay.nextInt() == 1033096058)

@@ -1,0 +1,45 @@
+fn degrees(rad) { return rad * 180.0 / PI }
+
+fn aim(a, b, limit, speed, drag, gravity) {
+    assert(limit >= 1 && speed > 0 && drag > 0 && drag <= 1)
+    let dx = b[0] - a[0]
+    let dy = b[1] - a[1]
+    let dz = b[2] - a[2]
+    let horizontal = sqrt(dx * dx + dz * dz)
+    var yaw = 0.0
+    if horizontal > 0 {
+        yaw = degrees(atan2(-dx, dz))
+    }
+
+    var r = 0.0
+    var h = 0.0
+    var down = 0.0
+    var best = null
+    for i in 0..<limit {
+        r = r + speed
+        h = h + down
+        speed = speed * drag
+        down = down * drag + gravity
+
+        let y = dy + h
+        let d = sqrt(horizontal * horizontal + y * y)
+        var error = d - r
+        if error < 0 { error = -error }
+        if best == null || error < best[3] {
+            var pitch = 0.0
+            if d > 0 { pitch = -degrees(atan2(y, horizontal)) }
+            best = [yaw, pitch, i + 1, error]
+        }
+    }
+    return best
+}
+
+let result = aim([0.0, 0.0, 0.0], [0.0, 0.0, 30.0],
+                 100, 1.5, 0.99, 0.03)
+assert(result[0] == 0.0 && result[2] == 83)
+assert(result[1] > -69.27054 && result[1] < -69.27053)
+assert(result[3] > 0.10895 && result[3] < 0.10897)
+
+let up = aim([0.0, 0.0, 0.0], [0.0, 1.5, 0.0],
+             1, 1.5, 0.99, 0.03)
+assert(up[0] == 0.0 && up[1] == -90.0 && up[3] == 0.0)
