@@ -1,6 +1,7 @@
 {
   "tbc.loading": "正在加载…",
-  "tbc.gui.title": "TAS 文件浏览器",
+  "tbc.gui.multiplayer_unsupported": "TasingByCoding暂不支持多人游戏。",
+  "tbc.gui.title": "TAS文件浏览器",
   "tbc.gui.hide": "隐藏文件列表",
   "tbc.gui.show": "显示文件列表",
   "tbc.gui.browser.empty": "空文件夹",

@@ -1,5 +1,6 @@
 {
   "tbc.loading": "Loading…",
+  "tbc.gui.multiplayer_unsupported": "TasingByCoding does not currently support multiplayer.",
   "tbc.gui.title": "TAS Script Editor",
   "tbc.gui.hide": "Hide file list",
   "tbc.gui.show": "Show file list",
